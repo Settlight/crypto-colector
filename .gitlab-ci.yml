@@ -6,6 +6,7 @@ python_check:
   tags:
     - windows
   script:
-    - py --version
-    - py -m py_compile app.py
-    - py -m py_compile supervisor.py
+    - echo "Start job"
+    - python --version
+    - python -m py_compile app.py
+    - python -m py_compile supervisor.py
