@@ -8,6 +8,6 @@ python_check:
   script:
     - echo $PWD
     - dir
-    - py --version
-    - py -m py_compile app.py
-    - py -m py_compile supervisor.py
+    - '& "C:\Users\Bogdan\Desktop\crypto-colector\.venv\Scripts\python.exe" --version'
+    - '& "C:\Users\Bogdan\Desktop\crypto-colector\.venv\Scripts\python.exe" -m py_compile app.py'
+    - '& "C:\Users\Bogdan\Desktop\crypto-colector\.venv\Scripts\python.exe" -m py_compile supervisor.py'
