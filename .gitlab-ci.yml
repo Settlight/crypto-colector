@@ -1,0 +1,11 @@
+stages:
+  - test
+
+python_check:
+  stage: test
+  tags:
+    - windows
+  script:
+    - python --version
+    - python -m py_compile app.py
+    - python -m py_compile supervisor.py
