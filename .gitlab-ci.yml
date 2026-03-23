@@ -18,4 +18,9 @@ deploy_to_aws:
   tags:
     - windows
   script:
-    - ssh -i C:\Users\Bogdan\.ssh\gitlab_aws_deploy -o StrictHostKeyChecking=no ubuntu@13.60.184.104 "cd /home/ubuntu/crypto-colector && git pull && sudo systemctl restart crypto-heartbeat.service && sudo systemctl status crypto-heartbeat.service --no-pager"
+    - $keyPath = "$env:CI_PROJECT_DIR\gitlab_aws_deploy"
+    - $currentUser = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+    - Get-Content "C:\Users\Bogdan\.ssh\gitlab_aws_deploy" -Raw | Set-Content $keyPath -NoNewline
+    - icacls $keyPath /inheritance:r
+    - icacls $keyPath /grant:r "${currentUser}:R"
+    - ssh -i $keyPath -o StrictHostKeyChecking=no ubuntu@13.60.184.104 "cd /home/ubuntu/crypto-colector && git fetch && git checkout feature/hm3 && git pull origin feature/hm3 && sudo systemctl restart crypto-heartbeat.service && sudo systemctl status crypto-heartbeat.service --no-pager"
