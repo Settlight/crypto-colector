@@ -1,5 +1,6 @@
 stages:
   - test
+  - deploy
 
 python_check:
   stage: test
@@ -11,3 +12,12 @@ python_check:
     - '& "C:\Users\Bogdan\Desktop\crypto-colector\.venv\Scripts\python.exe" --version'
     - '& "C:\Users\Bogdan\Desktop\crypto-colector\.venv\Scripts\python.exe" -m py_compile app.py'
     - '& "C:\Users\Bogdan\Desktop\crypto-colector\.venv\Scripts\python.exe" -m py_compile supervisor.py'
+
+deploy_to_aws:
+  stage: deploy
+  tags:
+    - windows
+  only:
+    - main
+  script:
+    - ssh -i C:\Users\Bogdan\.ssh\gitlab_aws_deploy -o StrictHostKeyChecking=no ubuntu@13.60.184.104 "cd /home/ubuntu/crypto-colector && git pull && sudo systemctl restart crypto-heartbeat.service && sudo systemctl status crypto-heartbeat.service --no-pager"
