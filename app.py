@@ -6,8 +6,9 @@ import os
 import signal
 
 app = Flask(__name__)
+
 LOG_FILE = "logs.txt"
-PORT = 5274
+PORT = int(os.environ.get("PORT", 8000))
 
 
 def write_log(message: str) -> None:
@@ -54,4 +55,9 @@ def kill_service():
 if __name__ == "__main__":
     write_log("Service started")
     threading.Thread(target=heartbeat, daemon=True).start()
-    app.run(host="0.0.0.0", port=PORT, debug=False)
+
+    app.run(
+        host="0.0.0.0",
+        port=PORT,
+        debug=False
+    )
