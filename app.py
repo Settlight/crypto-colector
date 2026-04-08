@@ -5,10 +5,39 @@ import time
 import os
 import signal
 
+from prometheus_client import Counter, Gauge, generate_latest, CONTENT_TYPE_LATEST
+
 app = Flask(__name__)
 
 LOG_FILE = "logs.txt"
 PORT = int(os.environ.get("PORT", 8000))
+
+homepage_requests_total = Counter(
+    "homepage_requests_total",
+    "Total number of requests to the homepage"
+)
+
+kill_requests_total = Counter(
+    "kill_requests_total",
+    "Total number of requests to the /kill endpoint"
+)
+
+heartbeat_total = Counter(
+    "heartbeat_total",
+    "Total number of heartbeat events"
+)
+
+app_uptime_seconds = Gauge(
+    "app_uptime_seconds",
+    "Application uptime in seconds"
+)
+
+last_heartbeat_timestamp = Gauge(
+    "last_heartbeat_timestamp",
+    "Unix timestamp of the last heartbeat"
+)
+
+service_start_time = time.time()
 
 
 def write_log(message: str) -> None:
@@ -18,12 +47,22 @@ def write_log(message: str) -> None:
 
 def heartbeat() -> None:
     while True:
-        write_log(f"HEARTBEAT current_time={datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        current_time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        write_log(f"HEARTBEAT current_time={current_time}")
+        heartbeat_total.inc()
+        last_heartbeat_timestamp.set(time.time())
         time.sleep(60)
+
+
+@app.before_request
+def update_uptime():
+    app_uptime_seconds.set(time.time() - service_start_time)
 
 
 @app.route("/")
 def show_logs():
+    homepage_requests_total.inc()
+
     if not os.path.exists(LOG_FILE):
         return "<h2>No logs yet</h2>"
 
@@ -47,9 +86,15 @@ def show_logs():
 
 @app.route("/kill")
 def kill_service():
+    kill_requests_total.inc()
     write_log("KILL endpoint called. Service will stop.")
     os.kill(os.getpid(), signal.SIGTERM)
     return "Service killed"
+
+
+@app.route("/metrics")
+def metrics():
+    return Response(generate_latest(), mimetype=CONTENT_TYPE_LATEST)
 
 
 if __name__ == "__main__":
